@@ -76,14 +76,14 @@ function Bars({ data = [], color = '#6366f1', labels }: { data?: ConteoItem[]; c
 
 function SeguimientoRow({ label, s, to }: { label: string; s: SeguimientoStat; to: string }) {
     const navigate = useNavigate();
-    const pct = s.actividades ? Math.round((s.conSeguimiento / s.actividades) * 100) : 0;
+    const pct = s.actividades ? Math.round((s.realizadas / s.actividades) * 100) : 0;
     return (
         <tr className="border-t border-zinc-100 text-sm cursor-pointer hover:bg-zinc-50 transition-colors" onClick={() => navigate(to)} title={`Ir a ${label}`}>
             <td className="py-3 pr-3 font-semibold text-primary underline-offset-2 hover:underline">{label} →</td>
             <td className="py-3 px-2 text-center">{s.actividades}</td>
-            <td className="py-3 px-2 text-center font-bold text-emerald-700">{s.conSeguimiento}</td>
+            <td className="py-3 px-2 text-center font-bold text-emerald-700">{s.realizadas}</td>
+            <td className="py-3 px-2 text-center font-bold text-red-600">{s.conSeguimiento - s.realizadas}</td>
             <td className="py-3 px-2 text-center text-amber-700">{s.sinSeguimiento}</td>
-            <td className="py-3 px-2 text-center">{s.realizadas}</td>
             <td className="py-3 pl-2 w-32">
                 <div className="h-2 bg-zinc-100 rounded-full overflow-hidden"><div className="h-full bg-emerald-500" style={{ width: `${pct}%` }} /></div>
                 <span className="text-[11px] text-zinc-500">{pct}%</span>
@@ -244,8 +244,8 @@ export default function Reportes() {
                                                 <thead>
                                                     <tr className="text-xs uppercase tracking-wider text-zinc-500">
                                                         <th className="pb-2">Tipo</th><th className="pb-2 text-center">Actividades</th>
-                                                        <th className="pb-2 text-center">Con seguimiento</th><th className="pb-2 text-center">Sin seguimiento</th>
-                                                        <th className="pb-2 text-center">Realizadas</th><th className="pb-2">Avance</th>
+                                                        <th className="pb-2 text-center">Realizadas</th><th className="pb-2 text-center">No realizadas</th>
+                                                        <th className="pb-2 text-center">Sin seguimiento</th><th className="pb-2">Avance</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>

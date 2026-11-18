@@ -32,13 +32,13 @@ export function tablasResumen(r: ReportesResumen, secciones: Seccion[]): Tabla[]
     t.push({ titulo: 'Totales', columnas: ['Concepto', 'Cantidad'], filas: tot });
 
     const seg: (string | number)[][] = [];
-    const row = (n: string, s: ReportesResumen['seguimientos']['ivc']) => seg.push([n, s.actividades, s.conSeguimiento, s.sinSeguimiento, s.realizadas]);
+    const row = (n: string, s: ReportesResumen['seguimientos']['ivc']) => seg.push([n, s.actividades, s.realizadas, s.conSeguimiento - s.realizadas, s.sinSeguimiento]);
     if (has('programaciones')) row('Desarrollo de Capacidades', r.seguimientos.capacitaciones);
     if (has('ivc')) row('IVC', r.seguimientos.ivc);
     if (has('iv')) row('Inspección y Vigilancia (IV)', r.seguimientos.inspeccionVigilancia);
     if (has('articulaciones')) row('Articulaciones', r.seguimientos.articulaciones);
     if (has('acompanamientos')) row('Acompañamiento programado', r.acompanamientos.programados);
-    t.push({ titulo: 'Seguimiento a actividades', columnas: ['Tipo', 'Actividades', 'Con seguimiento', 'Sin seguimiento', 'Realizadas'], filas: seg });
+    t.push({ titulo: 'Seguimiento a actividades', columnas: ['Tipo', 'Actividades', 'Realizadas', 'No realizadas', 'Sin seguimiento'], filas: seg });
 
     if (has('programaciones')) t.push(
         conteo('Programaciones por Tipo', r.programaciones.porTipo), conteo('Programaciones por Subtipo', r.programaciones.porSubtipo),
