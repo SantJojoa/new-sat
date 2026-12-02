@@ -123,8 +123,10 @@ export default function Login() {
                         <div className="absolute inset-0 bg-linear-to-t from-primary/80 via-primary/40 to-transparent" />
                         <div className="absolute bottom-10 left-10 right-10 text-white">
                             <p className="text-white/60 text-sm font-semibold uppercase tracking-widest">IDSN</p>
-                            <h1 className="text-4xl font-bold leading-snug">
+                            <h1 className="relative w-fit mt-5 text-4xl font-bold leading-snug">
                                 SIVAT
+                                {/* Decoración navideña */}
+                                <img src="/gorro-navidad.webp" alt="" className="absolute -top-6 -right-4 size-14 -scale-x-100 rotate-28 pointer-events-none" />
                             </h1>
                             <p className="text-white/80 text-base leading-relaxed">
                                 Sistema de Inspección, Vigilancia y Asistencia Técnica

@@ -268,8 +268,10 @@ export default function SlideBar() {
             <div className="p-6 flex flex-col h-full">
                 {/* Header */}
                 <div className="flex items-center gap-3 shrink-0">
-                    <div className="bg-primary size-10 rounded-lg flex items-center justify-center text-white shrink-0">
+                    <div className="relative bg-primary size-10 rounded-lg flex items-center justify-center text-white shrink-0">
                         <span className="material-symbols-outlined">health_and_safety</span>
+                        {/* Decoración navideña */}
+                        <img src="/gorro-navidad.webp" alt="" className="absolute -top-5 -left-4 size-11 max-w-none -rotate-12 pointer-events-none" />
                     </div>
                     <div className="flex flex-col min-w-0">
                         <h1 className="text-zinc-900 text-base font-bold leading-none truncate">SIVAT - IDSN</h1>
