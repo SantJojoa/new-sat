@@ -205,9 +205,9 @@ export const salidasService = {
         setTimeout(() => window.URL.revokeObjectURL(url), 60000);
     },
 
-    uploadActaAcompanamiento: async (id: string, file: File, seRealizo: boolean) => {
+    uploadActaAcompanamiento: async (id: string, file: File | null, seRealizo: boolean) => {
         const formData = new FormData();
-        formData.append('file', file);
+        if (file) formData.append('file', file);
         formData.append('se_realizo', String(seRealizo));
         const response = await api.post(`/salidas/${id}/seguimiento-acompanamiento/archivo`, formData, {
             headers: { 'Content-Type': undefined },
@@ -239,9 +239,9 @@ export const salidasService = {
         setTimeout(() => window.URL.revokeObjectURL(url), 60000);
     },
 
-    uploadActaCapacitacion: async (id: string, file: File, seRealizo: boolean) => {
+    uploadActaCapacitacion: async (id: string, file: File | null, seRealizo: boolean) => {
         const formData = new FormData();
-        formData.append('file', file);
+        if (file) formData.append('file', file);
         formData.append('se_realizo', String(seRealizo));
         const response = await api.post(`/salidas/${id}/seguimiento/archivo`, formData, {
             headers: { 'Content-Type': undefined },
@@ -271,9 +271,9 @@ export const salidasService = {
         setTimeout(() => window.URL.revokeObjectURL(url), 60000);
     },
 
-    uploadActaIvc: async (id: string, file: File, seRealizo: boolean) => {
+    uploadActaIvc: async (id: string, file: File | null, seRealizo: boolean) => {
         const formData = new FormData();
-        formData.append('file', file);
+        if (file) formData.append('file', file);
         formData.append('se_realizo', String(seRealizo));
         const response = await api.post(`/salidas/${id}/seguimiento-ivc/archivo`, formData, {
             headers: { 'Content-Type': undefined },
@@ -303,9 +303,9 @@ export const salidasService = {
         setTimeout(() => window.URL.revokeObjectURL(url), 60000);
     },
 
-    uploadActaArticulacionIv: async (id: string, file: File, seRealizo: boolean) => {
+    uploadActaArticulacionIv: async (id: string, file: File | null, seRealizo: boolean) => {
         const formData = new FormData();
-        formData.append('file', file);
+        if (file) formData.append('file', file);
         formData.append('se_realizo', String(seRealizo));
         const response = await api.post(`/salidas/${id}/seguimiento-articulacion-iv/archivo`, formData, {
             headers: { 'Content-Type': undefined },

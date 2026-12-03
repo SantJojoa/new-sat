@@ -266,7 +266,7 @@ export default function SeguimientoIVC() {
         setFilterYear(''); setFilterDateStart(''); setFilterDateEnd('');
     };
 
-    const handleUploadActa = async (file: File, seRealizo: boolean) => {
+    const handleUploadActa = async (file: File | null, seRealizo: boolean) => {
         if (!uploadActaRecord) return;
         await salidasService.uploadActaIvc(uploadActaRecord.id, file, seRealizo);
         await fetchRecords();

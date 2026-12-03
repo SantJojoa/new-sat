@@ -5,7 +5,7 @@ interface UploadActaModalProps {
     title: string;
     codigo?: string;
     onClose: () => void;
-    onSubmit: (file: File, seRealizo: boolean) => Promise<void>;
+    onSubmit: (file: File | null, seRealizo: boolean) => Promise<void>;
 }
 
 export default function UploadActaModal({ title, codigo, onClose, onSubmit }: UploadActaModalProps) {
@@ -17,8 +17,8 @@ export default function UploadActaModal({ title, codigo, onClose, onSubmit }: Up
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!seRealizo) { setError('Debe indicar si se realizó o no'); return; }
-        if (!file) { setError('Debe seleccionar un archivo PDF'); return; }
-        if (file.type !== 'application/pdf') { setError('Solo se permiten archivos PDF'); return; }
+        if (!file && seRealizo === 'true') { setError('Debe seleccionar un archivo PDF'); return; }
+        if (file && file.type !== 'application/pdf') { setError('Solo se permiten archivos PDF'); return; }
         setSaving(true); setError('');
         try {
             await onSubmit(file, seRealizo === 'true');
@@ -69,7 +69,9 @@ export default function UploadActaModal({ title, codigo, onClose, onSubmit }: Up
                     </div>
                     <div>
                         <label className="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">
-                            Archivo PDF <span className="text-red-500">*</span>
+                            Archivo PDF {seRealizo === 'false'
+                                ? <span className="normal-case font-normal text-zinc-400">(opcional)</span>
+                                : <span className="text-red-500">*</span>}
                         </label>
                         <input
                             type="file"
@@ -83,7 +85,7 @@ export default function UploadActaModal({ title, codigo, onClose, onSubmit }: Up
                         <button type="button" onClick={onClose} className="px-4 py-2 bg-zinc-200 hover:bg-zinc-300 text-zinc-700 rounded-lg text-sm font-medium transition-colors">Cancelar</button>
                         <button type="submit" disabled={saving} className="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg text-sm font-medium transition-colors flex items-center gap-2 disabled:opacity-50">
                             {saving ? <RefreshCcw size={14} className="animate-spin" /> : <Upload size={14} />}
-                            {saving ? 'Subiendo...' : 'Subir Acta'}
+                            {saving ? (file ? 'Subiendo...' : 'Guardando...') : (seRealizo === 'false' && !file ? 'Guardar' : 'Subir Acta')}
                         </button>
                     </div>
                 </form>

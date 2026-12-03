@@ -207,7 +207,7 @@ export default function GestionarUnidadAnalisis() {
         setFilterMunicipio(''); setFilterDateStart(''); setFilterDateEnd('');
     };
 
-    const handleUploadActa = async (file: File, seRealizo: boolean) => {
+    const handleUploadActa = async (file: File | null, seRealizo: boolean) => {
         if (!uploadActaRecord) return;
         await unidadAnalisisService.uploadActaSeguimiento(uploadActaRecord.id, file, seRealizo);
         await fetchRecords();

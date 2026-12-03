@@ -45,9 +45,9 @@ export const unidadAnalisisService = {
         return response.data;
     },
 
-    uploadActaSeguimiento: async (id: string, file: File, seRealizo: boolean) => {
+    uploadActaSeguimiento: async (id: string, file: File | null, seRealizo: boolean) => {
         const formData = new FormData();
-        formData.append('file', file);
+        if (file) formData.append('file', file);
         formData.append('se_realizo', String(seRealizo));
         const response = await api.post(`/unidad-analisis/${id}/seguimiento-articulacion-iv/archivo`, formData, {
             headers: { 'Content-Type': undefined },

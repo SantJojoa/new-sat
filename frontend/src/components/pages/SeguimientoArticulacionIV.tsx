@@ -224,7 +224,7 @@ export default function SeguimientoArticulacionIV() {
         setFilterYear(''); setFilterDateStart(''); setFilterDateEnd('');
     };
 
-    const handleUploadActa = async (file: File, seRealizo: boolean) => {
+    const handleUploadActa = async (file: File | null, seRealizo: boolean) => {
         if (!uploadActaRecord) return;
         await salidasService.uploadActaArticulacionIv(uploadActaRecord.id, file, seRealizo);
         await fetchRecords();

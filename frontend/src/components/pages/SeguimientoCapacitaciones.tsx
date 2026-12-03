@@ -307,7 +307,7 @@ export default function SeguimientoCapacitaciones() {
         setFilterDateEnd('');
     };
 
-    const handleUploadActa = async (file: File, seRealizo: boolean) => {
+    const handleUploadActa = async (file: File | null, seRealizo: boolean) => {
         if (!uploadActaRecord) return;
         await salidasService.uploadActaCapacitacion(uploadActaRecord.id, file, seRealizo);
         await fetchRecords();

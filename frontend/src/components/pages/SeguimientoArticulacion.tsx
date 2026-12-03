@@ -96,7 +96,7 @@ function ActaFormDrawer({ record, onClose, onSaved, municipios }: ActaDrawerProp
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!seProgramo || !seRealizo) { setError('Los campos ¿Se programó? y ¿Se realizó? son obligatorios'); return; }
-        if (!nombreReunion.trim() || !fechaReunion || !horaInicial || !horaFinal || !institucion || !municipio || !lugar.trim()) {
+        if (seRealizo === 'true' && (!nombreReunion.trim() || !fechaReunion || !horaInicial || !horaFinal || !institucion || !municipio || !lugar.trim())) {
             setError('Los campos Nombre de la reunión, Fecha, Hora inicial, Hora final, Institución, Municipio y Lugar son obligatorios');
             return;
         }
@@ -175,28 +175,28 @@ function ActaFormDrawer({ record, onClose, onSaved, municipios }: ActaDrawerProp
                     <SectionTitle>Información de la Reunión</SectionTitle>
                     <div className="grid grid-cols-2 gap-4">
                         <div className="col-span-2">
-                            <FieldLabel required>Nombre de la reunión</FieldLabel>
+                            <FieldLabel required={seRealizo !== 'false'}>Nombre de la reunión</FieldLabel>
                             <input type="text" value={nombreReunion} onChange={e => setNombreReunion(e.target.value)} placeholder="Nombre o título de la reunión" className={inputCls} />
                         </div>
-                        <div><FieldLabel required>Fecha</FieldLabel><input type="date" value={fechaReunion} onChange={e => setFechaReunion(e.target.value)} className={inputCls} /></div>
+                        <div><FieldLabel required={seRealizo !== 'false'}>Fecha</FieldLabel><input type="date" value={fechaReunion} onChange={e => setFechaReunion(e.target.value)} className={inputCls} /></div>
                         <div><FieldLabel>Acta N°</FieldLabel><input type="text" value={actaNumero} onChange={e => setActaNumero(e.target.value)} placeholder="Número de acta" className={inputCls} /></div>
-                        <div><FieldLabel required>Hora inicial</FieldLabel><input type="time" value={horaInicial} onChange={e => setHoraInicial(e.target.value)} className={inputCls} /></div>
-                        <div><FieldLabel required>Hora final</FieldLabel><input type="time" value={horaFinal} onChange={e => setHoraFinal(e.target.value)} className={inputCls} /></div>
+                        <div><FieldLabel required={seRealizo !== 'false'}>Hora inicial</FieldLabel><input type="time" value={horaInicial} onChange={e => setHoraInicial(e.target.value)} className={inputCls} /></div>
+                        <div><FieldLabel required={seRealizo !== 'false'}>Hora final</FieldLabel><input type="time" value={horaFinal} onChange={e => setHoraFinal(e.target.value)} className={inputCls} /></div>
                         <div>
-                            <FieldLabel required>Institución</FieldLabel>
+                            <FieldLabel required={seRealizo !== 'false'}>Institución</FieldLabel>
                             <select value={institucion} onChange={e => setInstitucion(e.target.value)} className={selectCls}>
                                 <option value="">Seleccionar...</option>
                                 {INSTITUCIONES.map(i => <option key={i} value={i}>{i}</option>)}
                             </select>
                         </div>
                         <div>
-                            <FieldLabel required>Municipio</FieldLabel>
+                            <FieldLabel required={seRealizo !== 'false'}>Municipio</FieldLabel>
                             <select value={municipio} onChange={e => setMunicipio(e.target.value)} className={selectCls}>
                                 <option value="">Seleccionar...</option>
                                 {municipios.map(m => <option key={m.id} value={m.name}>{m.name}</option>)}
                             </select>
                         </div>
-                        <div className="col-span-2"><FieldLabel required>Lugar</FieldLabel><input type="text" value={lugar} onChange={e => setLugar(e.target.value)} placeholder="Lugar de la reunión" className={inputCls} /></div>
+                        <div className="col-span-2"><FieldLabel required={seRealizo !== 'false'}>Lugar</FieldLabel><input type="text" value={lugar} onChange={e => setLugar(e.target.value)} placeholder="Lugar de la reunión" className={inputCls} /></div>
                         <div className="col-span-2">
                             <FieldLabel>Material entregado</FieldLabel>
                             <select value={material} onChange={e => setMaterial(e.target.value)} className={selectCls}>
@@ -410,7 +410,7 @@ export default function SeguimientoArticulacion() {
         finally { setDownloadingId(null); }
     };
 
-    const handleUploadActa = async (file: File, seRealizo: boolean) => {
+    const handleUploadActa = async (file: File | null, seRealizo: boolean) => {
         if (!uploadActaRecord) return;
         await articulacionesService.uploadActaArticulacion(uploadActaRecord.id, file, seRealizo);
         await fetchRecords();

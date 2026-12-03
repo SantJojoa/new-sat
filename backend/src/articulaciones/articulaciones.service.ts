@@ -270,11 +270,14 @@ export class ArticulacionesService {
         return this.articulacionCertificate.generate(articulacion);
     }
 
-    async uploadActaArticulacion(id: string, file: Express.Multer.File, seRealizo: boolean, user: users) {
-        if (!file) throw new BadRequestException('No se recibió ningún archivo');
+    async uploadActaArticulacion(id: string, file: Express.Multer.File | undefined, seRealizo: boolean, user: users) {
+        if (!file && seRealizo) throw new BadRequestException('No se recibió ningún archivo');
         await this.findOne(id, user);
 
-        const archivo = new Uint8Array(file.buffer);
+        // Si no se realizó, el acta es opcional; sin archivo se conserva el que ya exista
+        const archivo = file
+            ? { archivo_manual: new Uint8Array(file.buffer), archivo_manual_nombre: file.originalname }
+            : {};
 
         return this.prisma.seguimiento_articulacion.upsert({
             where: { articulacion_id: id },
@@ -282,13 +285,11 @@ export class ArticulacionesService {
                 articulacion_id: id,
                 se_programo: true,
                 se_realizo: seRealizo,
-                archivo_manual: archivo,
-                archivo_manual_nombre: file.originalname,
+                ...archivo,
             },
             update: {
                 se_realizo: seRealizo,
-                archivo_manual: archivo,
-                archivo_manual_nombre: file.originalname,
+                ...archivo,
             },
             select: this.seguimientoArticulacionSelect,
         });
