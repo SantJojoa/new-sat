@@ -155,7 +155,7 @@ export class ArticulacionesController {
         @UploadedFile() file: Express.Multer.File,
         @Request() req,
     ) {
-        return this.articulacionesService.uploadActaArticulacion(id, file, dto.se_realizo === 'true', req.user);
+        return this.articulacionesService.uploadActaArticulacion(id, file, dto.se_realizo === 'true', dto.motivo_no_realizacion, req.user);
     }
 
     @Get(':id/seguimiento-articulacion/archivo')

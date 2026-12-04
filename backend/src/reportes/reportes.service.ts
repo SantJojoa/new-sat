@@ -17,6 +17,8 @@ export interface ReportesFilters {
 
 type Count = { name: string; count: number };
 type PorUbicacion = { porSubdireccion: Count[]; porArea: Count[] };
+export const COLUMNA_MOTIVO = 'Motivo de no realización';
+
 type SeguimientoStat = { actividades: number; conSeguimiento: number; sinSeguimiento: number; realizadas: number };
 export interface ReportesResumen {
     programaciones: { total: number; porEstado: Count[]; porTipo: Count[]; porSubtipo: Count[] } & PorUbicacion;
@@ -90,10 +92,10 @@ export class ReportesService {
                     solicitante: { select: { names: true, last_name: true } },
                     municipios: { select: { name: true } },
                     areas: { select: { name: true, subdirecciones: { select: { name: true } } } },
-                    seguimiento_capacitacion: { select: { se_realizo: true } },
-                    seguimiento_ivc: { select: { se_realizo: true } },
-                    seguimiento_articulacion_iv: { select: { se_realizo_vsp: true } },
-                    seguimiento_acompanamiento: { select: { se_realizo: true, se_programo: true } },
+                    seguimiento_capacitacion: { select: { se_realizo: true, motivo_no_realizacion: true } },
+                    seguimiento_ivc: { select: { se_realizo: true, motivo_no_realizacion: true } },
+                    seguimiento_articulacion_iv: { select: { se_realizo_vsp: true, motivo_no_realizacion: true } },
+                    seguimiento_acompanamiento: { select: { se_realizo: true, se_programo: true, motivo_no_realizacion: true } },
                 },
             }),
             this.prisma.articulaciones.findMany({
@@ -102,7 +104,7 @@ export class ReportesService {
                     codigo: true, estado: true, tema: true, fecha_inicio: true, fecha_final: true, jornada: true, instituciones_convocadas: true,
                     solicitante: { select: { names: true, last_name: true } },
                     areas: { select: { name: true, subdirecciones: { select: { name: true } } } },
-                    seguimiento_articulacion: { select: { se_realizo: true } },
+                    seguimiento_articulacion: { select: { se_realizo: true, motivo_no_realizacion: true } },
                 },
             }),
             this.prisma.ivc.findMany({
@@ -193,11 +195,12 @@ export class ReportesService {
         const hojas: Hoja[] = [];
         if (has('programaciones')) hojas.push({
             nombre: 'Programaciones',
-            columnas: ['Código', 'Tipo', 'Subtipo', 'Tema', 'Fecha inicio', 'Fecha final', 'Jornada', 'Estado', 'Subdirección', 'Área', 'Solicitante', 'Municipios', 'Con seguimiento', 'Realizada'],
+            columnas: ['Código', 'Tipo', 'Subtipo', 'Tema', 'Fecha inicio', 'Fecha final', 'Jornada', 'Estado', 'Subdirección', 'Área', 'Solicitante', 'Municipios', 'Con seguimiento', 'Realizada', COLUMNA_MOTIVO],
             filas: r.salidas.map(s => {
                 const segs = [s.seguimiento_capacitacion?.se_realizo, s.seguimiento_ivc?.se_realizo, s.seguimiento_articulacion_iv?.se_realizo_vsp, s.seguimiento_acompanamiento?.se_realizo];
                 const hay = !!(s.seguimiento_capacitacion || s.seguimiento_ivc || s.seguimiento_articulacion_iv || s.seguimiento_acompanamiento);
-                return [s.codigo, s.tipo_salida, s.subtipo_salida || '', s.tema, fecha(s.fecha_inicio), fecha(s.fecha_final), s.jornada, s.estado, sub(s), s.areas?.name || '', nom(s.solicitante), s.municipios.map(m => m.name).join(', '), si(hay), hay ? si(segs.some(Boolean)) : ''];
+                const motivos = [s.seguimiento_capacitacion, s.seguimiento_ivc, s.seguimiento_articulacion_iv, s.seguimiento_acompanamiento].map(x => x?.motivo_no_realizacion).filter(Boolean).join(' | ');
+                return [s.codigo, s.tipo_salida, s.subtipo_salida || '', s.tema, fecha(s.fecha_inicio), fecha(s.fecha_final), s.jornada, s.estado, sub(s), s.areas?.name || '', nom(s.solicitante), s.municipios.map(m => m.name).join(', '), si(hay), hay ? si(segs.some(Boolean)) : '', segs.some(Boolean) ? '' : motivos];
             }),
         });
         if (has('asesorias')) hojas.push({
@@ -207,8 +210,8 @@ export class ReportesService {
         });
         if (has('articulaciones')) hojas.push({
             nombre: 'Articulaciones',
-            columnas: ['Código', 'Tema', 'Fecha inicio', 'Fecha final', 'Jornada', 'Estado', 'Instituciones', 'Subdirección', 'Área', 'Solicitante', 'Con seguimiento', 'Realizada'],
-            filas: r.articulaciones.map(a => [a.codigo, a.tema, fecha(a.fecha_inicio), fecha(a.fecha_final), a.jornada, a.estado, a.instituciones_convocadas || '', sub(a), a.areas?.name || '', nom(a.solicitante), si(a.seguimiento_articulacion), a.seguimiento_articulacion ? si(a.seguimiento_articulacion.se_realizo) : '']),
+            columnas: ['Código', 'Tema', 'Fecha inicio', 'Fecha final', 'Jornada', 'Estado', 'Instituciones', 'Subdirección', 'Área', 'Solicitante', 'Con seguimiento', 'Realizada', COLUMNA_MOTIVO],
+            filas: r.articulaciones.map(a => [a.codigo, a.tema, fecha(a.fecha_inicio), fecha(a.fecha_final), a.jornada, a.estado, a.instituciones_convocadas || '', sub(a), a.areas?.name || '', nom(a.solicitante), si(a.seguimiento_articulacion), a.seguimiento_articulacion ? si(a.seguimiento_articulacion.se_realizo) : '', a.seguimiento_articulacion?.motivo_no_realizacion || '']),
         });
         if (has('ivc')) hojas.push({
             nombre: 'IVC',
@@ -217,15 +220,15 @@ export class ReportesService {
         });
         if (has('iv')) hojas.push({
             nombre: 'Inspección y Vigilancia',
-            columnas: ['Código', 'Tema', 'Fecha inicio', 'Fecha final', 'Estado', 'Subdirección', 'Área', 'Solicitante', 'Con seguimiento', 'Realizada'],
-            filas: r.iv.map(s => [s.codigo, s.tema, fecha(s.fecha_inicio), fecha(s.fecha_final), s.estado, sub(s), s.areas?.name || '', nom(s.solicitante), si(s.seguimiento_articulacion_iv), s.seguimiento_articulacion_iv ? si(s.seguimiento_articulacion_iv.se_realizo_vsp) : '']),
+            columnas: ['Código', 'Tema', 'Fecha inicio', 'Fecha final', 'Estado', 'Subdirección', 'Área', 'Solicitante', 'Con seguimiento', 'Realizada', COLUMNA_MOTIVO],
+            filas: r.iv.map(s => [s.codigo, s.tema, fecha(s.fecha_inicio), fecha(s.fecha_final), s.estado, sub(s), s.areas?.name || '', nom(s.solicitante), si(s.seguimiento_articulacion_iv), s.seguimiento_articulacion_iv ? si(s.seguimiento_articulacion_iv.se_realizo_vsp) : '', s.seguimiento_articulacion_iv?.motivo_no_realizacion || '']),
         });
         if (has('acompanamientos')) hojas.push({
             nombre: 'Acompañamientos',
-            columnas: ['Modalidad', 'Código', 'Tema / Reunión', 'Fecha', 'Institución', 'Municipio', 'Subdirección', 'Área', 'Responsable', 'Con seguimiento', 'Realizado'],
+            columnas: ['Modalidad', 'Código', 'Tema / Reunión', 'Fecha', 'Institución', 'Municipio', 'Subdirección', 'Área', 'Responsable', 'Con seguimiento', 'Realizado', COLUMNA_MOTIVO],
             filas: [
-                ...r.acomp.map(s => ['Programado', s.codigo, s.tema, fecha(s.fecha_inicio), '', s.municipios.map(m => m.name).join(', '), sub(s), s.areas?.name || '', nom(s.solicitante), si(s.seguimiento_acompanamiento), s.seguimiento_acompanamiento ? si(s.seguimiento_acompanamiento.se_realizo) : '']),
-                ...r.noRegistrados.map(n => ['No programado', n.codigo, n.nombre_reunion || '', fecha(n.fecha_reunion), n.institucion || '', n.municipio || '', sub(n), n.areas?.name || '', nom(n.registrador), 'Sí', 'Sí']),
+                ...r.acomp.map(s => ['Programado', s.codigo, s.tema, fecha(s.fecha_inicio), '', s.municipios.map(m => m.name).join(', '), sub(s), s.areas?.name || '', nom(s.solicitante), si(s.seguimiento_acompanamiento), s.seguimiento_acompanamiento ? si(s.seguimiento_acompanamiento.se_realizo) : '', s.seguimiento_acompanamiento?.motivo_no_realizacion || '']),
+                ...r.noRegistrados.map(n => ['No programado', n.codigo, n.nombre_reunion || '', fecha(n.fecha_reunion), n.institucion || '', n.municipio || '', sub(n), n.areas?.name || '', nom(n.registrador), 'Sí', 'Sí', '']),
             ],
         });
         return { resumen: r.resumen, hojas };

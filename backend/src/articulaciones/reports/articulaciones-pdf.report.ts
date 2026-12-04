@@ -136,6 +136,8 @@ export class ArticulacionesPdfReport {
             const range = doc.bufferedPageRange();
             for (let i = range.start; i < range.start + range.count; i++) {
                 doc.switchToPage(i);
+                // El pie va dentro del margen inferior: sin anularlo, PDFKit agrega una página en blanco
+                doc.page.margins.bottom = 0;
                 doc.rect(marginL, doc.page.height - 22, contentW, 14).fill(PRIMARY);
                 doc.fillColor('#FFFFFF').font('Helvetica').fontSize(7)
                     .text(`SIVAT - IDSN  |  ${reportTitle}`, marginL + 6, doc.page.height - 18, { width: contentW / 2, lineBreak: false });

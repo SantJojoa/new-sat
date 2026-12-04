@@ -1,9 +1,13 @@
 import { IsBoolean, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from "class-validator";
+import { MotivoNoRealizacion } from '../../common/decorators/motivo-no-realizacion.decorator';
 
 export class SetSeguimientoDto {
     @IsBoolean()
     @IsNotEmpty()
     se_realizo: boolean;
+
+    @MotivoNoRealizacion(dto => dto.se_realizo === false)
+    motivo_no_realizacion?: string;
 
     @IsInt()
     @Min(0)

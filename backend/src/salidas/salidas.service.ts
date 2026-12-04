@@ -33,6 +33,7 @@ export class SalidasService {
         salida_id: true,
         se_programo: true,
         se_realizo: true,
+        motivo_no_realizacion: true,
         nombre_reunion: true,
         fecha_reunion: true,
         hora_inicial: true,
@@ -59,6 +60,7 @@ export class SalidasService {
         id: true,
         salida_id: true,
         se_realizo: true,
+        motivo_no_realizacion: true,
         num_instituciones_asistieron: true,
         num_total_asistentes: true,
         evaluacion_satisfaccion: true,
@@ -72,6 +74,7 @@ export class SalidasService {
         id: true,
         salida_id: true,
         se_realizo: true,
+        motivo_no_realizacion: true,
         num_autocomisorio: true,
         fecha_autocomisorio: true,
         observaciones: true,
@@ -84,6 +87,7 @@ export class SalidasService {
         id: true,
         salida_id: true,
         se_realizo_vsp: true,
+        motivo_no_realizacion: true,
         observaciones: true,
         archivo_manual_nombre: true,
         created_at: true,
@@ -677,6 +681,7 @@ export class SalidasService {
             create: {
                 salida_id: id,
                 se_realizo: dto.se_realizo,
+                motivo_no_realizacion: dto.se_realizo ? null : dto.motivo_no_realizacion,
                 num_instituciones_asistieron: dto.num_instituciones_asistieron ?? null,
                 num_total_asistentes: dto.num_total_asistentes ?? null,
                 evaluacion_satisfaccion: dto.evaluacion_satisfaccion ?? null,
@@ -684,6 +689,7 @@ export class SalidasService {
             },
             update: {
                 se_realizo: dto.se_realizo,
+                motivo_no_realizacion: dto.se_realizo ? null : dto.motivo_no_realizacion,
                 num_instituciones_asistieron: dto.num_instituciones_asistieron ?? null,
                 num_total_asistentes: dto.num_total_asistentes ?? null,
                 evaluacion_satisfaccion: dto.evaluacion_satisfaccion ?? null,
@@ -693,9 +699,11 @@ export class SalidasService {
         })
     }
 
-    async uploadActaCapacitacion(id: string, file: Express.Multer.File | undefined, seRealizo: boolean, user: users) {
+    async uploadActaCapacitacion(id: string, file: Express.Multer.File | undefined, seRealizo: boolean, motivoNoRealizacion: string | undefined, user: users) {
         if (!file && seRealizo) throw new BadRequestException('No se recibió ningún archivo');
         await this.findOne(id, user);
+
+        const motivo = seRealizo ? null : motivoNoRealizacion;
 
         // Si no se realizó, el acta es opcional; sin archivo se conserva el que ya exista
         const archivo = file
@@ -707,10 +715,12 @@ export class SalidasService {
             create: {
                 salida_id: id,
                 se_realizo: seRealizo,
+                motivo_no_realizacion: motivo,
                 ...archivo,
             },
             update: {
                 se_realizo: seRealizo,
+                motivo_no_realizacion: motivo,
                 ...archivo,
             },
             select: this.seguimientoCapacitacionSelect,
@@ -735,19 +745,23 @@ export class SalidasService {
             create: {
                 salida_id: id,
                 se_realizo_vsp: dto.se_realizo_vsp,
+                motivo_no_realizacion: dto.se_realizo_vsp ? null : dto.motivo_no_realizacion,
                 observaciones: dto.observaciones ?? null,
             },
             update: {
                 se_realizo_vsp: dto.se_realizo_vsp,
+                motivo_no_realizacion: dto.se_realizo_vsp ? null : dto.motivo_no_realizacion,
                 observaciones: dto.observaciones ?? null,
             },
             select: this.seguimientoArticulacionIvSelect,
         });
     }
 
-    async uploadActaArticulacionIv(id: string, file: Express.Multer.File | undefined, seRealizo: boolean, user: users) {
+    async uploadActaArticulacionIv(id: string, file: Express.Multer.File | undefined, seRealizo: boolean, motivoNoRealizacion: string | undefined, user: users) {
         if (!file && seRealizo) throw new BadRequestException('No se recibió ningún archivo');
         await this.findOne(id, user);
+
+        const motivo = seRealizo ? null : motivoNoRealizacion;
 
         // Si no se realizó, el acta es opcional; sin archivo se conserva el que ya exista
         const archivo = file
@@ -759,10 +773,12 @@ export class SalidasService {
             create: {
                 salida_id: id,
                 se_realizo_vsp: seRealizo,
+                motivo_no_realizacion: motivo,
                 ...archivo,
             },
             update: {
                 se_realizo_vsp: seRealizo,
+                motivo_no_realizacion: motivo,
                 ...archivo,
             },
             select: this.seguimientoArticulacionIvSelect,
@@ -789,12 +805,14 @@ export class SalidasService {
             create: {
                 salida_id: id,
                 se_realizo: dto.se_realizo,
+                motivo_no_realizacion: dto.se_realizo ? null : dto.motivo_no_realizacion,
                 num_autocomisorio: dto.num_autocomisorio ?? null,
                 fecha_autocomisorio: fechaAutocomisorio,
                 observaciones: dto.observaciones ?? null,
             },
             update: {
                 se_realizo: dto.se_realizo,
+                motivo_no_realizacion: dto.se_realizo ? null : dto.motivo_no_realizacion,
                 num_autocomisorio: dto.num_autocomisorio ?? null,
                 fecha_autocomisorio: fechaAutocomisorio,
                 observaciones: dto.observaciones ?? null,
@@ -803,9 +821,11 @@ export class SalidasService {
         });
     }
 
-    async uploadActaIvc(id: string, file: Express.Multer.File | undefined, seRealizo: boolean, user: users) {
+    async uploadActaIvc(id: string, file: Express.Multer.File | undefined, seRealizo: boolean, motivoNoRealizacion: string | undefined, user: users) {
         if (!file && seRealizo) throw new BadRequestException('No se recibió ningún archivo');
         await this.findOne(id, user);
+
+        const motivo = seRealizo ? null : motivoNoRealizacion;
 
         // Si no se realizó, el acta es opcional; sin archivo se conserva el que ya exista
         const archivo = file
@@ -817,10 +837,12 @@ export class SalidasService {
             create: {
                 salida_id: id,
                 se_realizo: seRealizo,
+                motivo_no_realizacion: motivo,
                 ...archivo,
             },
             update: {
                 se_realizo: seRealizo,
+                motivo_no_realizacion: motivo,
                 ...archivo,
             },
             select: this.seguimientoIvcSelect,
@@ -846,6 +868,7 @@ export class SalidasService {
         const data = {
             se_programo: dto.se_programo,
             se_realizo: dto.se_realizo,
+            motivo_no_realizacion: dto.se_realizo ? null : dto.motivo_no_realizacion,
             nombre_reunion: dto.nombre_reunion ?? null,
             fecha_reunion: fechaReunion,
             hora_inicial: dto.hora_inicial ?? null,
@@ -878,9 +901,11 @@ export class SalidasService {
         return this.acompanamientoCertificate.generate(salida);
     }
 
-    async uploadActaAcompanamiento(id: string, file: Express.Multer.File | undefined, seRealizo: boolean, user: users) {
+    async uploadActaAcompanamiento(id: string, file: Express.Multer.File | undefined, seRealizo: boolean, motivoNoRealizacion: string | undefined, user: users) {
         if (!file && seRealizo) throw new BadRequestException('No se recibió ningún archivo');
         await this.findOne(id, user);
+
+        const motivo = seRealizo ? null : motivoNoRealizacion;
 
         // Si no se realizó, el acta es opcional; sin archivo se conserva el que ya exista
         const archivo = file
@@ -893,10 +918,12 @@ export class SalidasService {
                 salida_id: id,
                 se_programo: true,
                 se_realizo: seRealizo,
+                motivo_no_realizacion: motivo,
                 ...archivo,
             },
             update: {
                 se_realizo: seRealizo,
+                motivo_no_realizacion: motivo,
                 ...archivo,
             },
             select: this.seguimientoAcompanamientoSelect,

@@ -71,6 +71,7 @@ export const articulacionesService = {
     setSeguimientoArticulacion: async (id: string, data: {
         se_programo: boolean;
         se_realizo: boolean;
+        motivo_no_realizacion?: string;
         nombre_reunion?: string;
         fecha_reunion?: string;
         hora_inicial?: string;
@@ -117,10 +118,11 @@ export const articulacionesService = {
         setTimeout(() => window.URL.revokeObjectURL(url), 60000);
     },
 
-    uploadActaArticulacion: async (id: string, file: File | null, seRealizo: boolean) => {
+    uploadActaArticulacion: async (id: string, file: File | null, seRealizo: boolean, motivo?: string) => {
         const formData = new FormData();
         if (file) formData.append('file', file);
         formData.append('se_realizo', String(seRealizo));
+        if (motivo) formData.append('motivo_no_realizacion', motivo);
         const response = await api.post(`/articulaciones/${id}/seguimiento-articulacion/archivo`, formData, {
             headers: { 'Content-Type': undefined },
         });

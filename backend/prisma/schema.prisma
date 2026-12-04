@@ -292,8 +292,9 @@ model seguimiento_articulacion_iv {
   id        String @id @default(cuid())
   salida_id String @unique
 
-  se_realizo_vsp Boolean
-  observaciones  String?
+  se_realizo_vsp        Boolean
+  motivo_no_realizacion String?
+  observaciones         String?
 
   archivo_manual        Bytes?
   archivo_manual_nombre String?
@@ -308,10 +309,11 @@ model seguimiento_ivc {
   id        String @id @default(cuid())
   salida_id String @unique
 
-  se_realizo          Boolean
-  num_autocomisorio   Int?
-  fecha_autocomisorio DateTime?
-  observaciones       String?
+  se_realizo            Boolean
+  motivo_no_realizacion String?
+  num_autocomisorio     Int?
+  fecha_autocomisorio   DateTime?
+  observaciones         String?
 
   archivo_manual        Bytes?
   archivo_manual_nombre String?
@@ -327,6 +329,7 @@ model seguimiento_capacitaciones {
   salida_id String @unique
 
   se_realizo                   Boolean
+  motivo_no_realizacion        String?
   num_instituciones_asistieron Int?
   num_total_asistentes         Int?
   evaluacion_satisfaccion      Float?
@@ -345,8 +348,9 @@ model seguimiento_acompanamiento {
   id        String @id @default(cuid())
   salida_id String @unique
 
-  se_programo Boolean @default(false)
-  se_realizo  Boolean
+  se_programo           Boolean @default(false)
+  se_realizo            Boolean
+  motivo_no_realizacion String?
 
   nombre_reunion     String?
   fecha_reunion      DateTime?
@@ -416,8 +420,9 @@ model seguimiento_articulacion {
   id              String @id @default(cuid())
   articulacion_id String @unique
 
-  se_programo Boolean @default(false)
-  se_realizo  Boolean
+  se_programo           Boolean @default(false)
+  se_realizo            Boolean
+  motivo_no_realizacion String?
 
   nombre_reunion     String?
   fecha_reunion      DateTime?

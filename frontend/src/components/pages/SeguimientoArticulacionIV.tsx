@@ -5,6 +5,7 @@ import RecordsTable, { ViewButton, type TableColumn } from '../ui/RecordsTable';
 import DetailModal, { DetailCard, DetailGrid } from '../ui/DetailModal';
 import DocumentosAdicionales from '../ui/DocumentosAdicionales';
 import UploadActaModal from '../ui/UploadActaModal';
+import MotivoNoRealizacionField from '../ui/MotivoNoRealizacionField';
 import SlideBar from "../ui/SlideBar";
 import { useAuth } from "../../hooks/useAuth";
 import { salidasService } from "../../services/salidasService";
@@ -71,17 +72,20 @@ function SeguimientoArticulacionIVModal({ record, onClose, onSaved }: Seguimient
     const [seRealizoVsp, setSeRealizoVsp] = useState<string>(
         existing != null ? (existing.se_realizo_vsp ? 'true' : 'false') : ''
     );
+    const [motivo, setMotivo] = useState(existing?.motivo_no_realizacion ?? '');
     const [observaciones, setObservaciones] = useState(existing?.observaciones ?? '');
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (seRealizoVsp === 'false' && !motivo.trim()) { setError('Debe indicar por qué no se realizó la actividad'); return; }
         setSaving(true);
         setError('');
         try {
             await salidasService.setSeguimientoArticulacionIv(record.id, {
                 se_realizo_vsp: seRealizoVsp === 'true',
+                motivo_no_realizacion: seRealizoVsp === 'false' ? motivo.trim() : undefined,
                 observaciones: observaciones || undefined,
             });
             onSaved();
@@ -133,6 +137,8 @@ function SeguimientoArticulacionIVModal({ record, onClose, onSaved }: Seguimient
                             ))}
                         </div>
                     </div>
+
+                    {seRealizoVsp === 'false' && <MotivoNoRealizacionField value={motivo} onChange={setMotivo} />}
                     <div>
                         <label className="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">
                             Observaciones
@@ -224,9 +230,9 @@ export default function SeguimientoArticulacionIV() {
         setFilterYear(''); setFilterDateStart(''); setFilterDateEnd('');
     };
 
-    const handleUploadActa = async (file: File | null, seRealizo: boolean) => {
+    const handleUploadActa = async (file: File | null, seRealizo: boolean, motivo?: string) => {
         if (!uploadActaRecord) return;
-        await salidasService.uploadActaArticulacionIv(uploadActaRecord.id, file, seRealizo);
+        await salidasService.uploadActaArticulacionIv(uploadActaRecord.id, file, seRealizo, motivo);
         await fetchRecords();
     };
 
@@ -297,6 +303,7 @@ export default function SeguimientoArticulacionIV() {
                 <UploadActaModal
                     title="Subir Acta Escaneada"
                     codigo={uploadActaRecord.codigo}
+                    motivoInicial={uploadActaRecord.seguimiento_articulacion_iv?.motivo_no_realizacion}
                     onClose={() => setUploadActaRecord(null)}
                     onSubmit={handleUploadActa}
                 />
@@ -447,6 +454,11 @@ export default function SeguimientoArticulacionIV() {
                                                 {detailRecord.seguimiento_articulacion_iv.se_realizo_vsp ? 'Sí' : 'No'}
                                             </span>
                                         </DetailCard>
+                                        {!detailRecord.seguimiento_articulacion_iv.se_realizo_vsp && detailRecord.seguimiento_articulacion_iv.motivo_no_realizacion && (
+                                            <DetailCard label="Motivo de no realización" fullWidth>
+                                                <p className="text-zinc-800 whitespace-pre-line">{detailRecord.seguimiento_articulacion_iv.motivo_no_realizacion}</p>
+                                            </DetailCard>
+                                        )}
                                         {detailRecord.seguimiento_articulacion_iv.observaciones && (
                                             <DetailCard label="Observaciones" fullWidth>
                                                 <p className="text-zinc-800">{detailRecord.seguimiento_articulacion_iv.observaciones}</p>

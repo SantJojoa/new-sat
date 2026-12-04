@@ -129,6 +129,7 @@ export const salidasService = {
 
     setSeguimiento: async (id: string, data: {
         se_realizo: boolean;
+        motivo_no_realizacion?: string;
         num_instituciones_asistieron?: number;
         num_total_asistentes?: number;
         evaluacion_satisfaccion?: number;
@@ -140,6 +141,7 @@ export const salidasService = {
 
     setSeguimientoIvc: async (id: string, data: {
         se_realizo: boolean;
+        motivo_no_realizacion?: string;
         num_autocomisorio?: number;
         fecha_autocomisorio?: string;
         observaciones?: string;
@@ -150,6 +152,7 @@ export const salidasService = {
 
     setSeguimientoArticulacionIv: async (id: string, data: {
         se_realizo_vsp: boolean;
+        motivo_no_realizacion?: string;
         observaciones?: string;
     }) => {
         const response = await api.patch(`/salidas/${id}/seguimiento-articulacion-iv`, data);
@@ -159,6 +162,7 @@ export const salidasService = {
     setSeguimientoAcompanamiento: async (id: string, data: {
         se_programo: boolean;
         se_realizo: boolean;
+        motivo_no_realizacion?: string;
         nombre_reunion?: string;
         fecha_reunion?: string;
         hora_inicial?: string;
@@ -205,10 +209,11 @@ export const salidasService = {
         setTimeout(() => window.URL.revokeObjectURL(url), 60000);
     },
 
-    uploadActaAcompanamiento: async (id: string, file: File | null, seRealizo: boolean) => {
+    uploadActaAcompanamiento: async (id: string, file: File | null, seRealizo: boolean, motivo?: string) => {
         const formData = new FormData();
         if (file) formData.append('file', file);
         formData.append('se_realizo', String(seRealizo));
+        if (motivo) formData.append('motivo_no_realizacion', motivo);
         const response = await api.post(`/salidas/${id}/seguimiento-acompanamiento/archivo`, formData, {
             headers: { 'Content-Type': undefined },
         });
@@ -239,10 +244,11 @@ export const salidasService = {
         setTimeout(() => window.URL.revokeObjectURL(url), 60000);
     },
 
-    uploadActaCapacitacion: async (id: string, file: File | null, seRealizo: boolean) => {
+    uploadActaCapacitacion: async (id: string, file: File | null, seRealizo: boolean, motivo?: string) => {
         const formData = new FormData();
         if (file) formData.append('file', file);
         formData.append('se_realizo', String(seRealizo));
+        if (motivo) formData.append('motivo_no_realizacion', motivo);
         const response = await api.post(`/salidas/${id}/seguimiento/archivo`, formData, {
             headers: { 'Content-Type': undefined },
         });
@@ -271,10 +277,11 @@ export const salidasService = {
         setTimeout(() => window.URL.revokeObjectURL(url), 60000);
     },
 
-    uploadActaIvc: async (id: string, file: File | null, seRealizo: boolean) => {
+    uploadActaIvc: async (id: string, file: File | null, seRealizo: boolean, motivo?: string) => {
         const formData = new FormData();
         if (file) formData.append('file', file);
         formData.append('se_realizo', String(seRealizo));
+        if (motivo) formData.append('motivo_no_realizacion', motivo);
         const response = await api.post(`/salidas/${id}/seguimiento-ivc/archivo`, formData, {
             headers: { 'Content-Type': undefined },
         });
@@ -303,10 +310,11 @@ export const salidasService = {
         setTimeout(() => window.URL.revokeObjectURL(url), 60000);
     },
 
-    uploadActaArticulacionIv: async (id: string, file: File | null, seRealizo: boolean) => {
+    uploadActaArticulacionIv: async (id: string, file: File | null, seRealizo: boolean, motivo?: string) => {
         const formData = new FormData();
         if (file) formData.append('file', file);
         formData.append('se_realizo', String(seRealizo));
+        if (motivo) formData.append('motivo_no_realizacion', motivo);
         const response = await api.post(`/salidas/${id}/seguimiento-articulacion-iv/archivo`, formData, {
             headers: { 'Content-Type': undefined },
         });

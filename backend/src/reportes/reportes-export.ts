@@ -1,6 +1,6 @@
 import * as ExcelJS from 'exceljs';
 import PDFDocument from 'pdfkit';
-import type { Hoja, ReportesResumen, Seccion } from './reportes.service';
+import { COLUMNA_MOTIVO, type Hoja, type ReportesResumen, type Seccion } from './reportes.service';
 
 export interface ExportMeta {
     autor: string;
@@ -115,7 +115,8 @@ export function buildPdf(r: ReportesResumen, hojas: Hoja[], meta: ExportMeta): P
         const bottom = () => doc.page.height - 40;
 
         const tabla = (titulo: string, columnas: string[], filas: (string | number)[][], pesos?: number[]) => {
-            const peso = pesos ?? columnas.map(() => 1);
+            const peso = pesos ?? columnas.map(c => (c === COLUMNA_MOTIVO ? 3 : 1));
+            const iMotivo = columnas.indexOf(COLUMNA_MOTIVO);
             const sum = peso.reduce((a, b) => a + b, 0);
             const widths = peso.map(p => (p / sum) * W);
             const fontSize = columnas.length > 8 ? 6 : 7.5;
@@ -136,13 +137,23 @@ export function buildPdf(r: ReportesResumen, hojas: Hoja[], meta: ExportMeta): P
                 doc.y += 16;
             }
             filas.forEach((f, idx) => {
-                if (doc.y + 14 > bottom()) { doc.addPage(); drawHeader(); }
+                let alto = 14;
+                if (iMotivo >= 0 && f[iMotivo]) {
+                    doc.font('Helvetica').fontSize(fontSize);
+                    // Tope para que un motivo muy largo no ocupe más de una página
+                    alto = Math.min(Math.max(14, doc.heightOfString(String(f[iMotivo]), { width: widths[iMotivo] - 6 }) + 6), 150);
+                }
+                if (doc.y + alto > bottom()) { doc.addPage(); drawHeader(); }
                 const y = doc.y;
-                if (idx % 2 === 0) doc.rect(L, y, W, 14).fill('#F1F5F9');
+                if (idx % 2 === 0) doc.rect(L, y, W, alto).fill('#F1F5F9');
                 doc.fillColor('#0F172A').font('Helvetica').fontSize(fontSize);
                 let x = L;
-                f.forEach((v, i) => { doc.text(String(v ?? ''), x + 3, y + 3, { width: widths[i] - 6, height: 10, ellipsis: true, lineBreak: false }); x += widths[i]; });
-                doc.y = y + 14;
+                f.forEach((v, i) => {
+                    const ajuste = i === iMotivo ? { height: alto - 4 } : { height: 10, lineBreak: false };
+                    doc.text(String(v ?? ''), x + 3, y + 3, { width: widths[i] - 6, ellipsis: true, ...ajuste });
+                    x += widths[i];
+                });
+                doc.y = y + alto;
             });
             doc.moveDown(0.8);
         };
@@ -166,6 +177,8 @@ export function buildPdf(r: ReportesResumen, hojas: Hoja[], meta: ExportMeta): P
         const range = doc.bufferedPageRange();
         for (let i = 0; i < range.count; i++) {
             doc.switchToPage(i);
+            // El pie va dentro del margen inferior: sin anularlo, PDFKit agrega una página en blanco
+            doc.page.margins.bottom = 0;
             doc.fillColor('#94A3B8').font('Helvetica').fontSize(7).text(`Página ${i + 1} de ${range.count}`, L, doc.page.height - 22, { width: W, align: 'right', lineBreak: false });
         }
         doc.end();

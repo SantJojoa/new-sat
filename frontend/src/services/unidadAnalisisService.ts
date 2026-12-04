@@ -40,15 +40,16 @@ export const unidadAnalisisService = {
         return response.data;
     },
 
-    setSeguimiento: async (id: string, data: { se_realizo_vsp: boolean; observaciones?: string }) => {
+    setSeguimiento: async (id: string, data: { se_realizo_vsp: boolean; motivo_no_realizacion?: string; observaciones?: string }) => {
         const response = await api.patch(`/unidad-analisis/${id}/seguimiento-articulacion-iv`, data);
         return response.data;
     },
 
-    uploadActaSeguimiento: async (id: string, file: File | null, seRealizo: boolean) => {
+    uploadActaSeguimiento: async (id: string, file: File | null, seRealizo: boolean, motivo?: string) => {
         const formData = new FormData();
         if (file) formData.append('file', file);
         formData.append('se_realizo', String(seRealizo));
+        if (motivo) formData.append('motivo_no_realizacion', motivo);
         const response = await api.post(`/unidad-analisis/${id}/seguimiento-articulacion-iv/archivo`, formData, {
             headers: { 'Content-Type': undefined },
         });

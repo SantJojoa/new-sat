@@ -28,6 +28,7 @@ export class ArticulacionesService {
         articulacion_id: true,
         se_programo: true,
         se_realizo: true,
+        motivo_no_realizacion: true,
         nombre_reunion: true,
         fecha_reunion: true,
         hora_inicial: true,
@@ -238,6 +239,7 @@ export class ArticulacionesService {
         const data = {
             se_programo: dto.se_programo,
             se_realizo: dto.se_realizo,
+            motivo_no_realizacion: dto.se_realizo ? null : dto.motivo_no_realizacion,
             nombre_reunion: dto.nombre_reunion ?? null,
             fecha_reunion: fechaReunion,
             hora_inicial: dto.hora_inicial ?? null,
@@ -270,9 +272,11 @@ export class ArticulacionesService {
         return this.articulacionCertificate.generate(articulacion);
     }
 
-    async uploadActaArticulacion(id: string, file: Express.Multer.File | undefined, seRealizo: boolean, user: users) {
+    async uploadActaArticulacion(id: string, file: Express.Multer.File | undefined, seRealizo: boolean, motivoNoRealizacion: string | undefined, user: users) {
         if (!file && seRealizo) throw new BadRequestException('No se recibió ningún archivo');
         await this.findOne(id, user);
+
+        const motivo = seRealizo ? null : motivoNoRealizacion;
 
         // Si no se realizó, el acta es opcional; sin archivo se conserva el que ya exista
         const archivo = file
@@ -285,10 +289,12 @@ export class ArticulacionesService {
                 articulacion_id: id,
                 se_programo: true,
                 se_realizo: seRealizo,
+                motivo_no_realizacion: motivo,
                 ...archivo,
             },
             update: {
                 se_realizo: seRealizo,
+                motivo_no_realizacion: motivo,
                 ...archivo,
             },
             select: this.seguimientoArticulacionSelect,

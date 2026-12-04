@@ -291,7 +291,7 @@ export class SalidasController {
         @UploadedFile() file: Express.Multer.File,
         @Request() req,
     ) {
-        return this.salidasService.uploadActaAcompanamiento(id, file, dto.se_realizo === 'true', req.user);
+        return this.salidasService.uploadActaAcompanamiento(id, file, dto.se_realizo === 'true', dto.motivo_no_realizacion, req.user);
     }
 
     @Get(':id/seguimiento-acompanamiento/archivo')
@@ -327,7 +327,7 @@ export class SalidasController {
         @UploadedFile() file: Express.Multer.File,
         @Request() req,
     ) {
-        return this.salidasService.uploadActaCapacitacion(id, file, dto.se_realizo === 'true', req.user);
+        return this.salidasService.uploadActaCapacitacion(id, file, dto.se_realizo === 'true', dto.motivo_no_realizacion, req.user);
     }
 
     @Get(':id/seguimiento/archivo')
@@ -364,7 +364,7 @@ export class SalidasController {
         @UploadedFile() file: Express.Multer.File,
         @Request() req,
     ) {
-        return this.salidasService.uploadActaIvc(id, file, dto.se_realizo === 'true', req.user);
+        return this.salidasService.uploadActaIvc(id, file, dto.se_realizo === 'true', dto.motivo_no_realizacion, req.user);
     }
 
     @Get(':id/seguimiento-ivc/archivo')
@@ -402,7 +402,7 @@ export class SalidasController {
         @UploadedFile() file: Express.Multer.File,
         @Request() req,
     ) {
-        return this.salidasService.uploadActaArticulacionIv(id, file, dto.se_realizo === 'true', req.user);
+        return this.salidasService.uploadActaArticulacionIv(id, file, dto.se_realizo === 'true', dto.motivo_no_realizacion, req.user);
     }
 
     @Get(':id/seguimiento-articulacion-iv/archivo')

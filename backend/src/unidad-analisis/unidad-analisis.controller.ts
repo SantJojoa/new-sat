@@ -102,7 +102,7 @@ export class UnidadAnalisisController {
         @Request() req,
     ) {
         await this.unidadAnalisisService.findOne(id, req.user);
-        return this.salidasService.uploadActaArticulacionIv(id, file, dto.se_realizo === 'true', req.user);
+        return this.salidasService.uploadActaArticulacionIv(id, file, dto.se_realizo === 'true', dto.motivo_no_realizacion, req.user);
     }
 
     @Get(':id/seguimiento-articulacion-iv/archivo')

@@ -6,6 +6,7 @@ import DetailModal, { DetailCard, DetailGrid } from '../ui/DetailModal';
 import DocumentosAdicionales from '../ui/DocumentosAdicionales';
 import DescargarSeguimientoMenu from '../ui/DescargarSeguimientoMenu';
 import UploadActaModal from '../ui/UploadActaModal';
+import MotivoNoRealizacionField from '../ui/MotivoNoRealizacionField';
 import SlideBar from "../ui/SlideBar";
 import { useAuth } from "../../hooks/useAuth";
 import { salidasService } from "../../services/salidasService";
@@ -63,6 +64,7 @@ function ActaFormDrawer({ record, onClose, onSaved, municipios }: ActaDrawerProp
 
     const [seProgramo, setSeProgramo] = useState<string>(ex != null ? String(ex.se_programo) : '');
     const [seRealizo, setSeRealizo] = useState<string>(ex != null ? String(ex.se_realizo) : '');
+    const [motivo, setMotivo] = useState(ex?.motivo_no_realizacion ?? '');
     const [nombreReunion, setNombreReunion] = useState(ex?.nombre_reunion ?? '');
     const [fechaReunion, setFechaReunion] = useState(ex?.fecha_reunion ? ex.fecha_reunion.split('T')[0] : '');
     const [horaInicial, setHoraInicial] = useState(ex?.hora_inicial ?? '');
@@ -99,6 +101,7 @@ function ActaFormDrawer({ record, onClose, onSaved, municipios }: ActaDrawerProp
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!seProgramo || !seRealizo) { setError('Los campos ¿Se programó? y ¿Se realizó? son obligatorios'); return; }
+        if (seRealizo === 'false' && !motivo.trim()) { setError('Debe indicar por qué no se realizó la actividad'); return; }
         if (seRealizo === 'true' && (!nombreReunion.trim() || !fechaReunion || !horaInicial || !horaFinal || !institucion || !municipio || !lugar.trim())) {
             setError('Los campos Nombre de la reunión, Fecha, Hora inicial, Hora final, Institución, Municipio y Lugar son obligatorios');
             return;
@@ -110,6 +113,7 @@ function ActaFormDrawer({ record, onClose, onSaved, municipios }: ActaDrawerProp
             await salidasService.setSeguimientoAcompanamiento(record.id, {
                 se_programo: seProgramo === 'true',
                 se_realizo: seRealizo === 'true',
+                motivo_no_realizacion: seRealizo === 'false' ? motivo.trim() : undefined,
                 nombre_reunion: nombreReunion || undefined,
                 fecha_reunion: fechaReunion || undefined,
                 hora_inicial: horaInicial || undefined,
@@ -173,6 +177,10 @@ function ActaFormDrawer({ record, onClose, onSaved, municipios }: ActaDrawerProp
                             ))}</div>
                         </div>
                     </div>
+
+                    {seRealizo === 'false' && (
+                        <div className="pt-3"><MotivoNoRealizacionField value={motivo} onChange={setMotivo} /></div>
+                    )}
 
                     {/* 2. Info reunión */}
                     <SectionTitle>Información de la Reunión</SectionTitle>
@@ -435,9 +443,9 @@ export default function SeguimientoAcompanamiento() {
         finally { setDownloadingId(null); }
     };
 
-    const handleUploadActa = async (file: File | null, seRealizo: boolean) => {
+    const handleUploadActa = async (file: File | null, seRealizo: boolean, motivo?: string) => {
         if (!uploadActaRecord) return;
-        await salidasService.uploadActaAcompanamiento(uploadActaRecord.id, file, seRealizo);
+        await salidasService.uploadActaAcompanamiento(uploadActaRecord.id, file, seRealizo, motivo);
         await fetchRecords();
     };
 
@@ -500,6 +508,7 @@ export default function SeguimientoAcompanamiento() {
                 <UploadActaModal
                     title="Subir Acta Escaneada"
                     codigo={uploadActaRecord.codigo}
+                    motivoInicial={uploadActaRecord.seguimiento_acompanamiento?.motivo_no_realizacion}
                     onClose={() => setUploadActaRecord(null)}
                     onSubmit={handleUploadActa}
                 />
@@ -641,6 +650,11 @@ export default function SeguimientoAcompanamiento() {
                                                 {detailRecord.seguimiento_acompanamiento.se_realizo ? 'Sí' : 'No'}
                                             </span>
                                         </DetailCard>
+                                        {!detailRecord.seguimiento_acompanamiento.se_realizo && detailRecord.seguimiento_acompanamiento.motivo_no_realizacion && (
+                                            <DetailCard label="Motivo de no realización" fullWidth>
+                                                <p className="text-zinc-800 whitespace-pre-line">{detailRecord.seguimiento_acompanamiento.motivo_no_realizacion}</p>
+                                            </DetailCard>
+                                        )}
                                         {detailRecord.seguimiento_acompanamiento.acta_numero && <DetailCard label="Acta N°"><p className="text-zinc-900 font-medium">{detailRecord.seguimiento_acompanamiento.acta_numero}</p></DetailCard>}
                                         {detailRecord.seguimiento_acompanamiento.nombre_reunion && <DetailCard label="Nombre reunión" fullWidth><p className="text-zinc-900">{detailRecord.seguimiento_acompanamiento.nombre_reunion}</p></DetailCard>}
                                         {detailRecord.seguimiento_acompanamiento.desarrollo && <DetailCard label="Desarrollo" fullWidth><p className="text-zinc-800 whitespace-pre-line">{detailRecord.seguimiento_acompanamiento.desarrollo}</p></DetailCard>}

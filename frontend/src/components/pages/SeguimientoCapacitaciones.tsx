@@ -5,6 +5,7 @@ import RecordsTable, { ViewButton, type TableColumn } from '../ui/RecordsTable';
 import DetailModal, { DetailCard, DetailGrid } from '../ui/DetailModal';
 import DocumentosAdicionales from '../ui/DocumentosAdicionales';
 import UploadActaModal from '../ui/UploadActaModal';
+import MotivoNoRealizacionField from '../ui/MotivoNoRealizacionField';
 import SlideBar from "../ui/SlideBar";
 import { useAuth } from "../../hooks/useAuth";
 import { salidasService } from "../../services/salidasService";
@@ -82,6 +83,7 @@ function SeguimientoModal({ record, onClose, onSaved }: SeguimientoModalProps) {
     const [seRealizo, setSeRealizo] = useState<string>(
         existing != null ? (existing.se_realizo ? 'true' : 'false') : ''
     );
+    const [motivo, setMotivo] = useState(existing?.motivo_no_realizacion ?? '');
 
     const [numInstituciones, setNumInstituciones] = useState(
         existing?.num_instituciones_asistieron?.toString() ?? ''
@@ -99,11 +101,13 @@ function SeguimientoModal({ record, onClose, onSaved }: SeguimientoModalProps) {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (seRealizo === 'false' && !motivo.trim()) { setError('Debe indicar por qué no se realizó la actividad'); return; }
         setSaving(true);
         setError('');
         try {
             await salidasService.setSeguimiento(record.id, {
                 se_realizo: seRealizo === 'true',
+                motivo_no_realizacion: seRealizo === 'false' ? motivo.trim() : undefined,
                 num_instituciones_asistieron: numInstituciones !== '' ? parseInt(numInstituciones) : undefined,
                 num_total_asistentes: numAsistentes !== '' ? parseInt(numAsistentes) : undefined,
                 evaluacion_satisfaccion: evaluacion !== '' ? parseFloat(evaluacion) : undefined,
@@ -162,6 +166,8 @@ function SeguimientoModal({ record, onClose, onSaved }: SeguimientoModalProps) {
                             ))}
                         </div>
                     </div>
+
+                    {seRealizo === 'false' && <MotivoNoRealizacionField value={motivo} onChange={setMotivo} />}
 
                     <div>
                         <label
@@ -307,9 +313,9 @@ export default function SeguimientoCapacitaciones() {
         setFilterDateEnd('');
     };
 
-    const handleUploadActa = async (file: File | null, seRealizo: boolean) => {
+    const handleUploadActa = async (file: File | null, seRealizo: boolean, motivo?: string) => {
         if (!uploadActaRecord) return;
-        await salidasService.uploadActaCapacitacion(uploadActaRecord.id, file, seRealizo);
+        await salidasService.uploadActaCapacitacion(uploadActaRecord.id, file, seRealizo, motivo);
         await fetchRecords();
     };
 
@@ -382,6 +388,7 @@ export default function SeguimientoCapacitaciones() {
                 <UploadActaModal
                     title="Subir Acta Escaneada"
                     codigo={uploadActaRecord.codigo}
+                    motivoInicial={uploadActaRecord.seguimiento_capacitacion?.motivo_no_realizacion}
                     onClose={() => setUploadActaRecord(null)}
                     onSubmit={handleUploadActa}
                 />
@@ -533,6 +540,11 @@ export default function SeguimientoCapacitaciones() {
                                                 {detailRecord.seguimiento_capacitacion.se_realizo ? 'Sí' : 'No'}
                                             </span>
                                         </DetailCard>
+                                        {!detailRecord.seguimiento_capacitacion.se_realizo && detailRecord.seguimiento_capacitacion.motivo_no_realizacion && (
+                                            <DetailCard label="Motivo de no realización" fullWidth>
+                                                <p className="text-zinc-800 whitespace-pre-line">{detailRecord.seguimiento_capacitacion.motivo_no_realizacion}</p>
+                                            </DetailCard>
+                                        )}
                                         {detailRecord.seguimiento_capacitacion.num_instituciones_asistieron != null && (
                                             <DetailCard label="Instituciones asistentes">
                                                 <p className="text-zinc-900 font-medium">{detailRecord.seguimiento_capacitacion.num_instituciones_asistieron}</p>

@@ -118,6 +118,7 @@ export interface SalidaRecord {
     seguimiento_capacitacion?: {
         id?: string;
         se_realizo: boolean;
+        motivo_no_realizacion?: string | null;
         num_instituciones_asistieron?: number | null;
         num_total_asistentes?: number | null;
         evaluacion_satisfaccion?: number | null;
@@ -128,6 +129,7 @@ export interface SalidaRecord {
     seguimiento_ivc?: {
         id?: string;
         se_realizo: boolean;
+        motivo_no_realizacion?: string | null;
         num_autocomisorio?: number | null;
         fecha_autocomisorio?: string | null;
         observaciones?: string | null;
@@ -137,6 +139,7 @@ export interface SalidaRecord {
     seguimiento_articulacion_iv?: {
         id?: string;
         se_realizo_vsp: boolean;
+        motivo_no_realizacion?: string | null;
         observaciones?: string | null;
         archivo_manual_nombre?: string | null;
     } | null;
@@ -145,6 +148,7 @@ export interface SalidaRecord {
         id?: string;
         se_programo: boolean;
         se_realizo: boolean;
+        motivo_no_realizacion?: string | null;
         nombre_reunion?: string | null;
         fecha_reunion?: string | null;
         hora_inicial?: string | null;

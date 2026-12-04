@@ -26,7 +26,7 @@ export class UnidadAnalisisService {
         areas: { select: { id: true, name: true, subdireccion_id: true, subdirecciones: { select: { id: true, name: true } } } },
         seguimiento_articulacion_iv: {
             select: {
-                id: true, salida_id: true, se_realizo_vsp: true, observaciones: true,
+                id: true, salida_id: true, se_realizo_vsp: true, motivo_no_realizacion: true, observaciones: true,
                 archivo_manual_nombre: true, created_at: true, updated_at: true,
             },
         },

@@ -17,6 +17,7 @@ export interface SeguimientoArticulacion {
     id?: string;
     se_programo: boolean;
     se_realizo: boolean;
+    motivo_no_realizacion?: string | null;
     nombre_reunion?: string | null;
     fecha_reunion?: string | null;
     hora_inicial?: string | null;

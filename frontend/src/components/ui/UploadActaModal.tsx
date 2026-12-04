@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import { RefreshCcw, Upload, X } from 'lucide-react';
+import MotivoNoRealizacionField from './MotivoNoRealizacionField';
 
 interface UploadActaModalProps {
     title: string;
     codigo?: string;
+    motivoInicial?: string | null;
     onClose: () => void;
-    onSubmit: (file: File | null, seRealizo: boolean) => Promise<void>;
+    onSubmit: (file: File | null, seRealizo: boolean, motivo?: string) => Promise<void>;
 }
 
-export default function UploadActaModal({ title, codigo, onClose, onSubmit }: UploadActaModalProps) {
+export default function UploadActaModal({ title, codigo, motivoInicial, onClose, onSubmit }: UploadActaModalProps) {
     const [seRealizo, setSeRealizo] = useState<string>('');
+    const [motivo, setMotivo] = useState(motivoInicial ?? '');
     const [file, setFile] = useState<File | null>(null);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
@@ -17,11 +20,12 @@ export default function UploadActaModal({ title, codigo, onClose, onSubmit }: Up
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!seRealizo) { setError('Debe indicar si se realizó o no'); return; }
+        if (seRealizo === 'false' && !motivo.trim()) { setError('Debe indicar por qué no se realizó la actividad'); return; }
         if (!file && seRealizo === 'true') { setError('Debe seleccionar un archivo PDF'); return; }
         if (file && file.type !== 'application/pdf') { setError('Solo se permiten archivos PDF'); return; }
         setSaving(true); setError('');
         try {
-            await onSubmit(file, seRealizo === 'true');
+            await onSubmit(file, seRealizo === 'true', seRealizo === 'false' ? motivo.trim() : undefined);
             onClose();
         } catch {
             setError('Error al subir el acta escaneada');
@@ -67,6 +71,7 @@ export default function UploadActaModal({ title, codigo, onClose, onSubmit }: Up
                             ))}
                         </div>
                     </div>
+                    {seRealizo === 'false' && <MotivoNoRealizacionField value={motivo} onChange={setMotivo} />}
                     <div>
                         <label className="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">
                             Archivo PDF {seRealizo === 'false'
